@@ -63,11 +63,13 @@ describe("AgentTeamsRuntime state delta", () => {
 		runtime.sendMessage("lead", "lead", "subj", "body");
 		runtime.listMailbox("lead", { unreadOnly: true, markRead: true });
 		expect(onStateDirty).toHaveBeenCalledTimes(1);
+		expect(onStateDirty).toHaveBeenLastCalledWith("mailbox_read");
 		// Already read: nothing changed, no notification.
 		runtime.listMailbox("lead", { unreadOnly: false, markRead: true });
 		expect(onStateDirty).toHaveBeenCalledTimes(1);
 		runtime.cleanup();
 		expect(onStateDirty).toHaveBeenCalledTimes(2);
+		expect(onStateDirty).toHaveBeenLastCalledWith("cleanup");
 	});
 
 	it("requeues a drained delta for retry", () => {

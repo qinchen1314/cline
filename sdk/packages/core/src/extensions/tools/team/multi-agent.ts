@@ -184,7 +184,7 @@ export interface AgentTeamsRuntimeOptions {
 	 * Called when persisted state changes without a team event (mailbox read
 	 * receipts, cleanup), so a persistence writer can schedule a flush.
 	 */
-	onStateDirty?: () => void;
+	onStateDirty?: (reason: "mailbox_read" | "cleanup") => void;
 }
 
 export interface SpawnTeammateOptions {
@@ -588,7 +588,7 @@ export class AgentTeamsRuntime {
 	private readonly teamId: string;
 	private readonly teamName: string;
 	private readonly onTeamEvent?: (event: TeamEvent) => void;
-	private readonly onStateDirty?: () => void;
+	private readonly onStateDirty?: (reason: "mailbox_read" | "cleanup") => void;
 	private readonly members: Map<string, TeamMemberState> = new Map();
 	private readonly tasks: Map<string, TeamTask> = new Map();
 	private readonly missionLog: MissionLogEntry[] = [];
@@ -729,7 +729,7 @@ export class AgentTeamsRuntime {
 				}
 			}
 			if (changed) {
-				this.notifyStateDirty();
+				this.notifyStateDirty("mailbox_read");
 			}
 		}
 		return selected.map((message) => ({ ...message }));
@@ -1806,7 +1806,7 @@ export class AgentTeamsRuntime {
 		// Everything was removed; the store must drop its rows too.
 		this.dirty = createDirtySet();
 		this.dirty.reset = true;
-		this.notifyStateDirty();
+		this.notifyStateDirty("cleanup");
 	}
 
 	private requireTask(taskId: string): TeamTask {
@@ -2097,9 +2097,9 @@ export class AgentTeamsRuntime {
 		}
 	}
 
-	private notifyStateDirty(): void {
+	private notifyStateDirty(reason: "mailbox_read" | "cleanup"): void {
 		try {
-			this.onStateDirty?.();
+			this.onStateDirty?.(reason);
 		} catch {
 			// Ignore callback errors to avoid disrupting execution.
 		}

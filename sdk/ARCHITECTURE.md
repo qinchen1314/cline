@@ -504,6 +504,9 @@ Design implication:
 	turn's abort signal through their `SessionRuntime`. The team runtime marks
 	intentional abort task-end events as cancelled so persistence does not record
 	them as failures.
+- Explicit `team_cleanup` removes teammate definitions from persistence along
+  with runtime state; ordinary session shutdown retains those definitions for
+  resume. Teammates spawned after cleanup are persisted normally.
 - The usage service's `getAccumulatedUsage(sessionId)` method returns a summary
   with two explicit buckets: `usage` for the root/lead agent and
   `aggregateUsage` for root plus teammates/subagents. Local execution tracks

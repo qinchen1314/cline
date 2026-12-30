@@ -751,7 +751,15 @@ export class DefaultRuntimeBuilder implements RuntimeBuilder {
 					leadAgentId: config.sessionId || "lead",
 					missionLogIntervalSteps: normalized.missionLogIntervalSteps,
 					missionLogIntervalMs: normalized.missionLogIntervalMs,
-					onStateDirty: () => teamPersistence?.markStateDirty(),
+					onStateDirty: (reason) => {
+						if (reason === "cleanup") {
+							// Cleanup resets membership as well as runtime state.
+							// Drop the saved definitions before the next batch.
+							teammateSpecs.clear();
+							teamPersistence?.markTeammatesDirty();
+						}
+						teamPersistence?.markStateDirty();
+					},
 					onTeamEvent: (event: TeamEvent) => {
 						onTeamEvent(event);
 						if (teamPersistence) {
